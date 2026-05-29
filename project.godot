@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="FPS Action"
-config/description="A first-person wave-survival arena shooter."
+config/name="Mad Maze"
+config/description="A first-person shooter set in a procedurally generated maze full of enemy groups."
 run/main_scene="res://scenes/world.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"

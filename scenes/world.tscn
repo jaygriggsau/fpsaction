@@ -1,51 +1,18 @@
-[gd_scene load_steps=16 format=3 uid="uid://d3world0fpsacti"]
+[gd_scene load_steps=4 format=3 uid="uid://d3world0fpsacti"]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
-background_color = Color(0.41, 0.52, 0.62, 1)
+background_color = Color(0.05, 0.05, 0.08, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.55, 0.62, 1)
-ambient_light_energy = 0.45
+ambient_light_color = Color(0.32, 0.34, 0.42, 1)
+ambient_light_energy = 0.35
 tonemap_mode = 2
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
-size = Vector3(60, 1, 60)
-
-[sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(60, 1, 60)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
-albedo_color = Color(0.32, 0.36, 0.34, 1)
-roughness = 0.95
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
-size = Vector3(60, 5, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ns"]
-size = Vector3(60, 5, 1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
-size = Vector3(1, 5, 60)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ew"]
-size = Vector3(1, 5, 60)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
-albedo_color = Color(0.22, 0.24, 0.28, 1)
-roughness = 0.85
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
-size = Vector3(2, 4, 2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
-size = Vector3(2, 4, 2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pillar"]
-albedo_color = Color(0.4, 0.43, 0.48, 1)
-roughness = 0.8
+fog_enabled = true
+fog_light_color = Color(0.05, 0.05, 0.08, 1)
+fog_density = 0.015
 
 [node name="World" type="Node3D"]
 script = ExtResource("1_world")
@@ -55,87 +22,11 @@ environment = SubResource("Environment_world")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.643, -0.766, 0, 0.766, 0.643, 0, 10, 0)
-light_energy = 1.2
+light_energy = 0.6
 shadow_enabled = true
 
-[node name="Environment" type="StaticBody3D" parent="."]
-collision_layer = 1
-collision_mask = 0
-
-[node name="FloorCollision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-shape = SubResource("BoxShape3D_floor")
-
-[node name="FloorMesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-mesh = SubResource("BoxMesh_floor")
-surface_material_override/0 = SubResource("StandardMaterial3D_floor")
-
-[node name="WallNorthCollision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -30)
-shape = SubResource("BoxShape3D_wall_ns")
-
-[node name="WallNorthMesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -30)
-mesh = SubResource("BoxMesh_wall_ns")
-surface_material_override/0 = SubResource("StandardMaterial3D_wall")
-
-[node name="WallSouthCollision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 30)
-shape = SubResource("BoxShape3D_wall_ns")
-
-[node name="WallSouthMesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 30)
-mesh = SubResource("BoxMesh_wall_ns")
-surface_material_override/0 = SubResource("StandardMaterial3D_wall")
-
-[node name="WallEastCollision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 2.5, 0)
-shape = SubResource("BoxShape3D_wall_ew")
-
-[node name="WallEastMesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 2.5, 0)
-mesh = SubResource("BoxMesh_wall_ew")
-surface_material_override/0 = SubResource("StandardMaterial3D_wall")
-
-[node name="WallWestCollision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.5, 0)
-shape = SubResource("BoxShape3D_wall_ew")
-
-[node name="WallWestMesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.5, 0)
-mesh = SubResource("BoxMesh_wall_ew")
-surface_material_override/0 = SubResource("StandardMaterial3D_wall")
-
-[node name="Pillar1Collision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 6)
-shape = SubResource("BoxShape3D_pillar")
-
-[node name="Pillar1Mesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 6)
-mesh = SubResource("BoxMesh_pillar")
-surface_material_override/0 = SubResource("StandardMaterial3D_pillar")
-
-[node name="Pillar2Collision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -7)
-shape = SubResource("BoxShape3D_pillar")
-
-[node name="Pillar2Mesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2, -7)
-mesh = SubResource("BoxMesh_pillar")
-surface_material_override/0 = SubResource("StandardMaterial3D_pillar")
-
-[node name="Pillar3Collision" type="CollisionShape3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2, 11)
-shape = SubResource("BoxShape3D_pillar")
-
-[node name="Pillar3Mesh" type="MeshInstance3D" parent="Environment"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2, 11)
-mesh = SubResource("BoxMesh_pillar")
-surface_material_override/0 = SubResource("StandardMaterial3D_pillar")
-
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.2, 4)
 
 [node name="Enemies" type="Node3D" parent="."]
 
@@ -157,7 +48,7 @@ text = "SCORE  0"
 horizontal_alignment = 0
 vertical_alignment = 0
 
-[node name="WaveLabel" type="Label" parent="HUD"]
+[node name="StatusLabel" type="Label" parent="HUD"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 18.0
@@ -169,7 +60,7 @@ theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
-text = "WAVE 1"
+text = "LEVEL 1     ENEMIES 0"
 horizontal_alignment = 2
 vertical_alignment = 0
 
@@ -217,15 +108,15 @@ text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="GameOverLabel" type="Label" parent="HUD"]
+[node name="MessageLabel" type="Label" parent="HUD"]
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 44
-text = "GAME OVER"
+theme_override_font_sizes/font_size = 42
+text = "LEVEL COMPLETE"
 horizontal_alignment = 1
 vertical_alignment = 1

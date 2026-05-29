@@ -1,5 +1,6 @@
 extends CharacterBody3D
-## Simple chaser enemy: walks toward the player and melee-attacks on contact.
+## Chaser enemy. Toughness (HP, speed, size, colour, ...) is set per-instance
+## via configure(), so one scene serves every enemy tier.
 
 signal died(points: int)
 
@@ -13,6 +14,7 @@ signal died(points: int)
 var health: int
 var _attack_timer: float = 0.0
 var _dead: bool = false
+var _base_scale: Vector3 = Vector3.ONE
 var _gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 var _player: Node3D
 
@@ -23,6 +25,25 @@ func _ready() -> void:
 	add_to_group("enemies")
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player")
+
+
+## Apply a tier definition. Called by the maze manager right after spawning.
+func configure(hp: int, move_speed: float, dmg: int, pts: int, color: Color, body_scale: float) -> void:
+	max_health = hp
+	health = hp
+	speed = move_speed
+	damage = dmg
+	points = pts
+	_base_scale = Vector3.ONE * body_scale
+	if mesh:
+		mesh.scale = _base_scale
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.7
+		mat.emission_enabled = true
+		mat.emission = color * 0.4
+		mat.emission_energy_multiplier = 0.6
+		mesh.material_override = mat
 
 
 func _physics_process(delta: float) -> void:
@@ -78,10 +99,10 @@ func take_damage(amount: int) -> void:
 
 
 func _hit_flash() -> void:
-	# Quick scale punch as damage feedback.
+	# Quick scale punch as damage feedback (relative to the tier's base size).
 	var tween := create_tween()
-	tween.tween_property(mesh, "scale", Vector3(1.2, 1.2, 1.2), 0.05)
-	tween.tween_property(mesh, "scale", Vector3.ONE, 0.05)
+	tween.tween_property(mesh, "scale", _base_scale * 1.2, 0.05)
+	tween.tween_property(mesh, "scale", _base_scale, 0.05)
 
 
 func _die() -> void:
