@@ -9,6 +9,10 @@ extends Node3D
 @export var max_maze_size: int = 14
 @export var cell_size: float = 4.0
 @export var wall_height: float = 3.5
+## 0.0 = long winding corridors, few dead ends; 1.0 = lots of short offshoots
+## and dead ends. The maze is always a perfect maze (exactly one path between
+## any two cells), regardless of this value.
+@export_range(0.0, 1.0) var branchiness: float = 0.7
 
 @export_group("Enemies")
 @export var base_group_count: int = 3        ## enemy groups at level 1
@@ -127,30 +131,39 @@ func _generate_grid(w: int, h: int) -> void:
 			row[c] = true
 		_grid.append(row)
 
+	# Growing-tree algorithm. Because every cell is visited exactly once and
+	# connected by a single carved passage, the result is a "perfect" maze:
+	# exactly one path between any two cells (so exactly one start->exit route),
+	# full of dead ends and offshoots. Selecting the *newest* active cell yields
+	# long corridors; selecting a *random* one yields many short branches/dead
+	# ends. `branchiness` blends between the two.
 	var visited := {}
-	var stack: Array[Vector2i] = []
+	var active: Array[Vector2i] = []
 	var start := Vector2i(0, 0)
 	_grid[1][1] = false
 	visited[start] = true
-	stack.append(start)
+	active.append(start)
 
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	while not stack.is_empty():
-		var cur: Vector2i = stack[stack.size() - 1]
+	while not active.is_empty():
+		var index: int = randi() % active.size() if randf() < branchiness else active.size() - 1
+		var cur: Vector2i = active[index]
+
 		var neighbours: Array[Vector2i] = []
 		for d in dirs:
 			var n: Vector2i = cur + d
 			if n.x >= 0 and n.x < w and n.y >= 0 and n.y < h and not visited.has(n):
 				neighbours.append(n)
+
 		if neighbours.is_empty():
-			stack.pop_back()
+			active.remove_at(index)  # fully explored -> becomes a dead end / junction
 		else:
 			var n: Vector2i = neighbours[randi() % neighbours.size()]
 			# Knock out the wall between cur and n, and open n's cell.
 			_grid[2 * cur.y + 1 + (n.y - cur.y)][2 * cur.x + 1 + (n.x - cur.x)] = false
 			_grid[2 * n.y + 1][2 * n.x + 1] = false
 			visited[n] = true
-			stack.append(n)
+			active.append(n)
 
 
 # --- Geometry --------------------------------------------------------------

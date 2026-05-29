@@ -57,9 +57,13 @@ scripts/
 
 ## How it works
 
-- **Maze generation** (`world.gd`): an iterative recursive-backtracker carves a
-  perfect maze on a grid stored at double resolution (cells at odd indices,
-  walls between them at even indices). Walls are rendered with a single
+- **Maze generation** (`world.gd`): a growing-tree algorithm carves a *perfect*
+  maze on a grid stored at double resolution (cells at odd indices, walls
+  between them at even indices). "Perfect" means every cell is reached by
+  exactly one passage, so there is **exactly one path from start to exit**, and
+  the maze is full of **dead ends and offshoots**. The exported `branchiness`
+  (0–1) tunes the feel — low = long winding corridors, high = many short
+  branches/dead ends (default 0.7). Walls render with a single
   `MultiMeshInstance3D` and collide via one `StaticBody3D`, so even large mazes
   stay cheap. A new maze is built every level and on every restart.
 - **Enemy groups**: random open cells (away from the start) each host a small
